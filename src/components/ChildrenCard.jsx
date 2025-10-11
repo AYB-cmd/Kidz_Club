@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import  ChildCard   from '@/components/ChildCard';
+import React, { useState, useMemo } from "react";
+import ChildCard from "@/components/ChildCard";
 import { motion } from "framer-motion";
 import {
   Card,
@@ -17,21 +17,35 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
-
+import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 
 const InHouseChildrenCard = ({ filteredChildren, setClubFilter, getInitials }) => {
   const [selectedChild, setSelectedChild] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  
+  // Debounced search (300ms delay)
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  React.useEffect(() => {
+    const handler = setTimeout(() => setDebouncedSearch(searchTerm.toLowerCase()), 300);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
+
   const handleChildClick = (child) => {
     setSelectedChild(child);
   };
 
-  
- 
+  // ✅ Search only by name or age
+  const searchedChildren = useMemo(() => {
+    if (!debouncedSearch) return filteredChildren;
+    return filteredChildren.filter((child) => {
+      const nameMatch = child.full_name.toLowerCase().includes(debouncedSearch);
+      const ageMatch = child.age?.toString().includes(debouncedSearch);
+      return nameMatch || ageMatch;
+    });
+  }, [debouncedSearch, filteredChildren]);
+
   return (
-    
     <>
       <Card className="glass-card">
         <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
@@ -41,7 +55,13 @@ const InHouseChildrenCard = ({ filteredChildren, setClubFilter, getInitials }) =
               Children currently checked in at the club.
             </p>
           </div>
-          <Tabs defaultValue="all" className="mt-4 sm:mt-0" onValueChange={setClubFilter}>
+
+          {/* Tabs Filter */}
+          <Tabs
+            defaultValue="all"
+            className="mt-4 sm:mt-0"
+            onValueChange={setClubFilter}
+          >
             <TabsList className="bg-white/20">
               <TabsTrigger value="all" className="text-white data-[state=active]:bg-purple-600">All</TabsTrigger>
               <TabsTrigger value="mini" className="text-white data-[state=active]:bg-purple-600">Mini</TabsTrigger>
@@ -52,6 +72,18 @@ const InHouseChildrenCard = ({ filteredChildren, setClubFilter, getInitials }) =
         </CardHeader>
 
         <CardContent>
+          {/* 🔍 Search Bar */}
+          <div className="relative mb-4">
+            <Search className="absolute left-3 top-2.5 h-5 w-5 text-purple-300" />
+            <Input
+              type="text"
+              placeholder="Search by name or age..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 bg-white/10 border-white/20 text-white placeholder:text-purple-300 focus-visible:ring-purple-400"
+            />
+          </div>
+
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -65,8 +97,8 @@ const InHouseChildrenCard = ({ filteredChildren, setClubFilter, getInitials }) =
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredChildren.length > 0 ? (
-                  filteredChildren.map((child, index) => (
+                {searchedChildren.length > 0 ? (
+                  searchedChildren.map((child, index) => (
                     <motion.tr
                       key={child.id}
                       initial={{ opacity: 0, y: 20 }}
@@ -86,11 +118,15 @@ const InHouseChildrenCard = ({ filteredChildren, setClubFilter, getInitials }) =
                       </TableCell>
                       <TableCell className="text-purple-200">{child.age}</TableCell>
                       <TableCell>
-                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          child.club === 'mini' ? 'bg-blue-500/20 text-blue-300' :
-                          child.club === 'kidz' ? 'bg-green-500/20 text-green-300' :
-                          'bg-red-500/20 text-red-300'
-                        }`}>
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                            child.club === "mini"
+                              ? "bg-blue-500/20 text-blue-300"
+                              : child.club === "kidz"
+                              ? "bg-green-500/20 text-green-300"
+                              : "bg-red-500/20 text-red-300"
+                          }`}
+                        >
                           {child.club}
                         </span>
                       </TableCell>
@@ -102,7 +138,7 @@ const InHouseChildrenCard = ({ filteredChildren, setClubFilter, getInitials }) =
                 ) : (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-purple-200 py-10">
-                      No children found for the selected filter.
+                      No children found matching your search.
                     </TableCell>
                   </TableRow>
                 )}
@@ -112,7 +148,11 @@ const InHouseChildrenCard = ({ filteredChildren, setClubFilter, getInitials }) =
         </CardContent>
       </Card>
 
-      <ChildCard child={selectedChild} data={filteredChildren} onClose={() => setSelectedChild(null)} />
+      <ChildCard
+        child={selectedChild}
+        data={filteredChildren}
+        onClose={() => setSelectedChild(null)}
+      />
     </>
   );
 };

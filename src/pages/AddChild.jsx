@@ -26,6 +26,7 @@ import React, { useState, useEffect } from 'react';
         const [specialNeed, setSpecialNeed] = useState('none');
         const [remark, setRemark] = useState('');
         const [diet, setDiet] = useState('none');
+        const [sex, setSex] = useState('none');
         const [mainLang, setMainLang] = useState('fr');
         const [errors, setErrors] = useState({});
 
@@ -58,10 +59,11 @@ import React, { useState, useEffect } from 'react';
             const childData = {
                 full_name: fullName,
                 birth_date: birthDate ? format(birthDate, 'yyyy-MM-dd') : null,
-                allergy,
+                allergy: allergy,
                 special_need: specialNeed,
-                remark,
-                diet,
+                remark: remark,
+                diet: diet,
+                sex: sex,
                 main_lang: mainLang,
             };
 
@@ -120,12 +122,25 @@ import React, { useState, useEffect } from 'react';
                                     <Label htmlFor="specialNeed" className="text-purple-200">Special Need</Label>
                                     <Input id="specialNeed" value={specialNeed} onChange={(e) => setSpecialNeed(e.target.value)} className="bg-white/10 text-white border-white/20" />
                                 </div>
+                                
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <Label htmlFor="diet" className="text-purple-200">Diet</Label>
                                     <Input id="diet" value={diet} onChange={(e) => setDiet(e.target.value)} className="bg-white/10 text-white border-white/20" />
+                                </div>
+                                 <div className="space-y-2">
+                                    <Label htmlFor="sex" className="text-purple-200">Sex</Label>
+                                    <Select onValueChange={setSex} defaultValue="Boy">
+                                        <SelectTrigger className="w-full bg-white/10 text-white border-white/20">
+                                            <SelectValue placeholder="Select Sex" />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-slate-800 border-white/20 text-white">
+                                            <SelectItem value="boy">Boy</SelectItem>
+                                            <SelectItem value="girl">Girl</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="mainLang" className="text-purple-200">Main Language</Label>

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { getChildById, updateChild } from "@/api"; // your custom API functions
+import { getChildById, updateChild } from "@/api/ChildApi";
 
-const EditChild = ({ childId, onClose, onUpdate }) => {
+const EditStay = ({ childId, onClose, onUpdate }) => {
   const [formData, setFormData] = useState({
     full_name: "",
     Sex: true,
@@ -16,7 +16,6 @@ const EditChild = ({ childId, onClose, onUpdate }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch child data for editing
   useEffect(() => {
     const fetchChild = async () => {
       try {
@@ -51,9 +50,9 @@ const EditChild = ({ childId, onClose, onUpdate }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await updateChild(childId, formData); // call custom API to update
-      onUpdate(); // refresh child data in parent
-      onClose();  // close edit modal
+      await updateChild(childId, formData);
+      onUpdate();
+      onClose();
     } catch {
       setError("Failed to update child");
     }
@@ -68,36 +67,41 @@ const EditChild = ({ childId, onClose, onUpdate }) => {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
-        className="bg-gradient-to-br rounded-2xl p-6 w-full max-w-md shadow-2xl overflow-y-auto relative"
+        className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-6 w-full max-w-md shadow-2xl relative max-h-[90vh] overflow-y-auto"
       >
+        {/* Close Button */}
         <button
-          className="absolute top-3 right-3 text-gray-600 hover:text-black text-lg"
+          className="absolute top-3 right-3 text-gray-200 hover:text-white text-lg"
           onClick={onClose}
         >
           ✖
         </button>
 
-        <h2 className="text-2xl font-bold mb-4">Edit Child</h2>
+        {/* Title */}
+        <h2 className="text-2xl font-bold mb-4 text-white text-center drop-shadow">
+          Edit Child
+        </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block font-semibold">Full Name</label>
+            <label className="block font-semibold text-white/90">Full Name</label>
             <input
               type="text"
               name="full_name"
               value={formData.full_name}
               onChange={handleChange}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white placeholder-white/70 border border-white/20 focus:outline-none focus:border-purple-400"
             />
           </div>
 
           <div>
-            <label className="block font-semibold">Sex</label>
+            <label className="block font-semibold text-white/90">Sex</label>
             <select
               name="Sex"
               value={formData.Sex}
-              onChange={(e) => setFormData(prev => ({...prev, Sex: e.target.value === "true"}))}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              onChange={(e) => setFormData(prev => ({ ...prev, Sex: e.target.value === "true" }))}
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white border border-white/20 focus:outline-none focus:border-purple-400"
             >
               <option value={true}>Boy</option>
               <option value={false}>Girl</option>
@@ -105,74 +109,74 @@ const EditChild = ({ childId, onClose, onUpdate }) => {
           </div>
 
           <div>
-            <label className="block font-semibold">Birth Date</label>
+            <label className="block font-semibold text-white/90">Birth Date</label>
             <input
               type="date"
               name="birth_date"
               value={formData.birth_date}
               onChange={handleChange}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white border border-white/20 focus:outline-none focus:border-purple-400"
             />
           </div>
 
           <div>
-            <label className="block font-semibold">Allergy</label>
+            <label className="block font-semibold text-white/90">Allergy</label>
             <input
               type="text"
               name="allergy"
               value={formData.allergy}
               onChange={handleChange}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white border border-white/20 focus:outline-none focus:border-purple-400"
             />
           </div>
 
           <div>
-            <label className="block font-semibold">Special Need</label>
+            <label className="block font-semibold text-white/90">Special Need</label>
             <input
               type="text"
               name="special_need"
               value={formData.special_need}
               onChange={handleChange}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white border border-white/20 focus:outline-none focus:border-purple-400"
             />
           </div>
 
           <div>
-            <label className="block font-semibold">Diet</label>
+            <label className="block font-semibold text-white/90">Diet</label>
             <input
               type="text"
               name="diet"
               value={formData.diet}
               onChange={handleChange}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white border border-white/20 focus:outline-none focus:border-purple-400"
             />
           </div>
 
           <div>
-            <label className="block font-semibold">Language</label>
+            <label className="block font-semibold text-white/90">Language</label>
             <input
               type="text"
               name="main_lang"
               value={formData.main_lang}
               onChange={handleChange}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white border border-white/20 focus:outline-none focus:border-purple-400"
             />
           </div>
 
           <div>
-            <label className="block font-semibold">Club</label>
+            <label className="block font-semibold text-white/90">Club</label>
             <input
               type="text"
               name="club"
               value={formData.club}
               onChange={handleChange}
-              className="w-full border px-2 py-1 rounded text-black bg-white"
+              className="w-full rounded-lg px-3 py-2 bg-white/10 text-white border border-white/20 focus:outline-none focus:border-purple-400"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full bg-purple-600 text-white py-2 rounded hover:bg-purple-700"
+            className="w-full mt-4 bg-purple-600/80 hover:bg-purple-600 text-white py-2 rounded-xl shadow-lg backdrop-blur-sm transition-all duration-200"
           >
             Save
           </button>
@@ -182,4 +186,4 @@ const EditChild = ({ childId, onClose, onUpdate }) => {
   );
 };
 
-export default EditChild;
+export default EditStay;

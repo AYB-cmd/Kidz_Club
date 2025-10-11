@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useNavigate } from 'react-router-dom';
 import InHouseChildrenCard from '@/components/ChildrenCard';
-import { getChildren } from '@/api';   // import API function
+import CheckedInChildrenCard from '@/components/CheckedInChildrenCard'; // ✅ new import
+import LoadingDots from '@/components/LoadingDots';
+import { getChildren, getCheckedInChildren } from '@/api/ChildApi';  // ✅ new API function
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,14 +20,19 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [clubFilter, setClubFilter] = useState('all');
   const [children, setChildren] = useState([]);
+  const [checkedInChildren, setCheckedInChildren] = useState([]); // ✅ new state
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadChildren = async () => {
       try {
         setLoading(true);
-        const data = await getChildren();
-        setChildren(data);
+        const [inHouseData, checkedInData] = await Promise.all([
+          getChildren(),
+          getCheckedInChildren(), // ✅ fetch both
+        ]);
+        setChildren(inHouseData);
+        setCheckedInChildren(checkedInData);
       } catch (error) {
         toast({
           title: "Error loading children",
@@ -98,13 +105,20 @@ const Dashboard = () => {
 
         <main>
           {loading ? (
-            <p className="text-purple-300">Loading children...</p>
+            <LoadingDots />
           ) : (
-            <InHouseChildrenCard
-              filteredChildren={filteredChildren}
-              setClubFilter={setClubFilter}
-              getInitials={getInitials}
-            />
+            <>
+              <InHouseChildrenCard
+                filteredChildren={filteredChildren}
+                setClubFilter={setClubFilter}
+                getInitials={getInitials}
+              />
+
+              <CheckedInChildrenCard
+                checkedInChildren={checkedInChildren}
+                getInitials={getInitials}
+              />
+            </>
           )}
         </main>
       </motion.div>
